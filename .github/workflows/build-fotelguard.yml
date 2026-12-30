@@ -1,0 +1,40 @@
+name: Build FotelGuard
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'FotelGuard/**'
+      - '.github/workflows/build-fotelguard.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pobierz repozytorium
+        uses: actions/checkout@v4
+
+      - name: Ustaw Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Ustaw Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Zbuduj FotelGuard
+        run: gradle -p FotelGuard clean build
+
+      - name: Udostępnij plik JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: FotelGuard-1.0.0
+          path: FotelGuard/build/libs/FotelGuard-1.0.0.jar
+          if-no-files-found: error
